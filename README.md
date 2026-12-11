@@ -41,7 +41,7 @@ redirect хуудас болсон.
   title: 'Ажлын нэр', tag: 'ЦАХИМ УРИЛГА', year: '2026',
   desc:  'Товч тайлбар.',
   tech:  ['GSAP','RSVP'],
-  img:   'assets/файл-нэр.jpg',   // 4:3 харьцаа, ~1200×900, JPG, 200–400 KB
+  img:   'assets/файл-нэр.jpg',   // 16:10 харьцаа, ~1200×750, JPG, 200–400 KB
   live:  'https://ghostshdee.github.io/repo-нэр/'   // хоосон + merged:true бол «нэгдсэн» тэмдэглэл
 }
 ```
