@@ -271,6 +271,67 @@ footer.is-lit::before { content: ""; position: absolute; z-index: -1; inset: 0; 
   footer { padding-bottom: calc(98px + env(safe-area-inset-bottom,0px)) }
   .socials { gap: 10px 16px }
 }
+/* ═══ ШИЛ БА ХӨДӨЛГӨӨН (2026-12-22) ═══
+   Шил зөвхөн агуулга дээр хөвж байгаа зүйлд: цэс, товч, доод самбар. Карт, бичвэрт хэрэглэхгүй.
+   Товч ДАРМАГЦ агшиж, тавихад пүршээр буцна. Хурд, хугацаа: Apple-ийн зарчим (пүрш 0,4 с, савлалтгүй). */
+:root {
+  --glass: rgba(74,82,70,.32); --glass-edge: rgba(255,255,255,.62);
+  --spring: cubic-bezier(.2,.9,.25,1); --spring-b: cubic-bezier(.3,1.45,.5,1);
+}
+@supports (transition-timing-function: linear(0,1)) {
+  :root {
+    --spring: linear(0,.023 2.2%,.085 4.6%,.283 9.7%,.478 14.7%,.641 20%,.767 25.7%,.858 32%,.921 39.4%,.962 48.6%,.986 61%,.998 80%,1);
+    --spring-b: linear(0,.025 1.9%,.105 4.2%,.43 10%,.73 15.6%,.922 20.8%,1.009 25%,1.05 29.6%,1.055 34%,1.034 41.4%,1.008 50.6%,.998 59%,.998 74%,1);
+  }
+}
+/* хуудасны ард маш бүдэг гэрэл — шил хугалах юмтай болно */
+body::before { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(60vw 52vh at 92% 14%,rgba(150,210,60,.10),transparent 70%),radial-gradient(56vw 60vh at 4% 88%,rgba(56,110,150,.13),transparent 72%) }
+.nav-shell,.pill,.bottom-bar .pill { position: relative; border-color: transparent; background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: 0 12px 34px -10px rgba(0,0,0,.65) }
+/* ирмэгийн гялбаа: гэрэл шилний зүүн дээд, баруун доод захаар хугарна */
+.nav-shell::before,.pill::before { content: ""; position: absolute; inset: 0; padding: 1.2px; border-radius: inherit; pointer-events: none; background: linear-gradient(145deg,var(--glass-edge),rgba(255,255,255,.1) 34%,rgba(255,255,255,.05) 64%,rgba(255,255,255,.34)); -webkit-mask: linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0) }
+/* хуруу, хулганыг дагах гэрэл */
+.nav-shell::after,.pill::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--lit,0); transition: opacity .3s; background: radial-gradient(130px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.3),transparent 72%) }
+.pill { --s: 1; transform: scale(var(--s)); transition: transform .5s var(--spring-b), background-color .2s, color .2s; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+.pill:active { --s: .95; transition: transform .1s ease-out }
+.pill.primary { background: var(--lime); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,.6),inset 0 -12px 22px -14px rgba(60,90,0,.7),0 10px 30px -8px rgba(170,230,60,.5) }
+.pill:hover { color: var(--paper); background: rgba(74,80,68,.55); border-color: transparent }
+.pill.primary:hover { color: #10120c; background: #d3fa62; border-color: transparent }
+.nav-shell .pill { background: rgba(241,238,231,.94); color: var(--ink) } .nav-shell .pill:hover { background: #fff; color: var(--ink) }
+@media (hover:hover) { .pill:hover:not(:active) { --s: 1.03 } }
+@media(min-width:701px) { .nav-links { position: relative } }
+.nav-thumb { position: absolute; z-index: -1; left: 0; top: 50%; height: 38px; margin-top: -19px; border-radius: 40px; background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); opacity: 0; transition: opacity .25s; will-change: transform,width }
+.nav-shell { isolation: isolate } .nav-links a { transition: color .2s } .nav-links a[aria-current=true] { color: var(--lime) }
+
+/* ажлын карт: зураг хулганы зүг бага зэрэг хазайж, гялбаа гүйнэ; утсанд дарахад агшина */
+.project-image { position: relative; transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--s,1)); transition: transform .6s var(--spring), border-color .3s, box-shadow .3s; transform-style: preserve-3d }
+.project-image.tilt { transition: transform .12s linear, border-color .3s, box-shadow .3s }
+.project-image:active { --s: .975; transition: transform .1s ease-out }
+.project-image::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--lit,0); transition: opacity .35s; background: radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.2),transparent 65%) }
+
+/* жагсаалт: нэг шилэн тодруулга мөрөөс мөр рүү пүршээр гүйнэ */
+.glide { position: relative; isolation: isolate } .glide > .ghost { position: absolute; z-index: -1; left: -18px; right: -18px; top: 0; height: 0; border: 0; padding: 0; border-radius: 22px; background: rgba(255,255,255,.055); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); opacity: 0; transition: opacity .25s; pointer-events: none; will-change: transform,height }
+.service,.contact-list a { transition: color .2s,transform .5s var(--spring-b) } .service:active,.contact-list a:active { transform: scale(.985); transition: transform .1s ease-out }
+
+/* асуулт, хэрэгсэл: зөөлөн задарна (шинэ хөтчид; хуучинд шууд нээгдэнэ) */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords }
+  details::details-content { height: 0; opacity: 0; overflow: clip; transition: height .5s var(--spring),opacity .3s,content-visibility .5s allow-discrete }
+  details[open]::details-content { height: auto; opacity: 1 }
+}
+summary::after { transition: transform .5s var(--spring-b) } details[open]>summary::after { transform: rotate(180deg) }
+
+@media(max-width:700px) {
+  .nav-shell .pill { background: rgba(255,255,255,.12); color: var(--paper); border-color: transparent } .nav-shell .pill:hover { background: rgba(255,255,255,.2); color: var(--paper) }
+  /* цэс товчноосоо томорч гарна; шил дотор шил давхарлахгүй тул бараг битүү */
+  .nav-links { display: grid; background: #131412f7; visibility: hidden; opacity: 0; transform: translateY(-8px) scale(.92); transform-origin: 92% 0; transition: transform .42s var(--spring),opacity .2s,visibility 0s .3s }
+  .nav-shell.open .nav-links { visibility: visible; opacity: 1; transform: none; transition: transform .42s var(--spring),opacity .16s }
+  .nav-thumb { display: none }
+  .bottom-bar { background: none; border: 0; pointer-events: none; padding-inline: 16px } .bottom-bar .pill { pointer-events: auto; min-height: 54px } .bottom-bar .pill:not(.primary) { background: rgba(24,27,22,.62) }
+  .glide > .ghost { display: none }
+}
+@media (prefers-reduced-transparency:reduce) { .nav-shell,.pill { background: #1b1d1a; -webkit-backdrop-filter: none; backdrop-filter: none } .pill.primary { background: var(--lime) } }
+@media (prefers-contrast:more) { .nav-shell,.pill { background: #0c0d0e; border-color: currentColor } .pill.primary { background: var(--lime) } }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { .nav-shell,.pill { background: #1b1d1af5 } .pill.primary { background: var(--lime) } }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
 }
@@ -503,6 +564,13 @@ Object.assign(CONFIG, {
         desc:'DD Night Club-ийн арга хэмжээ: 2 постер (улаан, хар цагаан) ба Reels-д зориулсан 11 секундийн хөдөлгөөнт постер.',
         tech:['HTML/CSS','Playwright','ffmpeg'], img:'assets/youngsub-poster.jpg', live:'',
         alt:'Young.Sub Afterparty-ийн 2 постер — улаан ба хар цагаан' },
+      /* draft:true — нийтлэх хүртэл харагдахгүй. belen-zagvar repo амьд болмогц draft-ыг устгана. */
+      { title:'Авто сэлбэгийн дэлгүүр', tag:'ЗАГВАР · ЖИШЭЭ САЙТ', year:'2026', draft:true,
+        desc:'Машинаа сонгоход таарах сэлбэг нь үлдэнэ. Гүйлгэхэд дугуй задарч, хэсэг дээр нь дарвал тэр сэлбэг рүү очно. Нэр, өнгө, бараагаа солиод ашиглах бэлэн загвар.',
+        tech:['HTML/CSS','JavaScript','3D зураг'], img:'assets/zagvar-selbeg.jpg', live:'https://ghostshdee.github.io/belen-zagvar/selbeg/', alt:'Авто сэлбэгийн дэлгүүрийн сайт — задарсан дугуй, тоормозны хэсгүүд' },
+      { title:'Гоо сайхны салон', tag:'ЗАГВАР · ЖИШЭЭ САЙТ', year:'2026', draft:true,
+        desc:'Үйлчилгээ, мастер, өдөр, цагаа сонгоод утсаар ярихгүйгээр захиална. Шилэн товч, зөөлөн хөдөлгөөнтэй бэлэн загвар.',
+        tech:['HTML/CSS','JavaScript','3D зураг'], img:'assets/zagvar-salon.jpg', live:'https://ghostshdee.github.io/belen-zagvar/salon/', alt:'Салоны сайтын нүүр — зэс туяатай үсний давалгаа, чөлөөт цагууд' },
       { title:'Хадаг — ёслолын цахим урилга', tag:'ЦАХИМ УРИЛГА', year:'2026',
         desc:'Гэрлэх ёслол, үсний найрын урилга нэг дор: загвараа сонгоод өөрийн нэр, ёслолын өдрөөр шууд үзнэ. Тоолуур, хөтөлбөр, зургийн цомог, байршилтай; хуримынх нь ирцийн хариулттай. Жишээ хувилбар.',
         tech:['HTML','CSS','JavaScript'], img:'assets/khadag.jpg', live:'https://ghostshdee.github.io/khadag/',
@@ -745,12 +813,135 @@ function followLight() {
   motion.addEventListener('change', queue);
 }
 
+/* Шил ба хөдөлгөөн: пүрш, гэрэл, линз, цэсний заагч, ажлын зургийн хазайлт. «Хөдөлгөөн багасгах» асаалттай бол ажиллахгүй. */
+function fluid() {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  /* Пүрш: response — секунд, савлалтгүй. Зорилт дундуур нь солигдоход хурдаа хадгална. */
+  const live = new Set();
+  let raf = 0, last = 0;
+  const loop = time => {
+    const dt = Math.min(.04, (time - last) / 1000 || .016) / 4;
+    last = time;
+    for (const s of live) {
+      const w = 2 * Math.PI / s.response;
+      for (let i = 0; i < 4; i++) { s.speed += (w * w * (s.to - s.at) - 2 * w * s.speed) * dt; s.at += s.speed * dt; }
+      if (Math.abs(s.to - s.at) < .2 && Math.abs(s.speed) < 2) { s.at = s.to; s.speed = 0; live.delete(s); }
+      s.draw(s.at);
+    }
+    raf = live.size ? requestAnimationFrame(loop) : 0;
+  };
+  const spring = (draw, response = .36) => {
+    const s = { at:0, to:0, speed:0, response, draw };
+    return (to, now) => {
+      s.to = to;
+      if (now || still) { s.at = to; s.speed = 0; draw(to); return; }
+      live.add(s);
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+    };
+  };
+
+  /* Гэрэл хуруу, хулганыг дагана */
+  addEventListener('pointermove', event => {
+    const el = event.target.closest?.('.pill,.nav-shell');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', event.clientX - r.left + 'px');
+    el.style.setProperty('--my', event.clientY - r.top + 'px');
+    el.style.setProperty('--lit', 1);
+    if (!el.dataset.lit) { el.dataset.lit = 1; el.addEventListener('pointerleave', () => el.style.setProperty('--lit', 0)); }
+  }, {passive:true});
+
+  /* Цэс: гүйдэг заагч — одоо байгаа хэсэг дээр зогсож, хулганыг дагана */
+  const links = [...document.querySelectorAll('.nav-links a')];
+  const thumb = document.createElement('i');
+  thumb.className = 'nav-thumb';
+  $('#nav-links').append(thumb);
+  const moveX = spring(x => { thumb.style.transform = `translateX(${x}px)`; });
+  const moveW = spring(w => { thumb.style.width = w + 'px'; });
+  let shown = false, current = null;
+  const point = link => {
+    thumb.style.opacity = link ? 1 : 0;
+    if (!link) { shown = false; return; }
+    moveX(link.offsetLeft - 9, !shown); moveW(link.offsetWidth + 18, !shown); shown = true;
+  };
+  const sections = links.map(link => document.querySelector(link.getAttribute('href')));
+  let spyFrame = 0;
+  const spy = () => {
+    spyFrame = 0;
+    let found = null;
+    sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .42) found = links[i]; });
+    if (sections.every(s => s && s.getBoundingClientRect().bottom < innerHeight * .3)) found = null;
+    if (found === current) return;
+    current = found;
+    links.forEach(link => link.setAttribute('aria-current', String(link === found)));
+    point(found);
+  };
+  addEventListener('scroll', () => { spyFrame ||= requestAnimationFrame(spy); }, {passive:true});
+  addEventListener('resize', () => { shown = false; point(current); });
+  if (fine) { links.forEach(link => link.addEventListener('pointerenter', () => point(link))); $('#nav-links').addEventListener('pointerleave', () => point(current)); }
+  spy();
+
+  if (fine && !still) {
+    /* Ажлын зураг хулганы зүг ≤ 5° хазайна */
+    document.querySelectorAll('.project-image').forEach(card => {
+      card.addEventListener('pointermove', event => {
+        const r = card.getBoundingClientRect(), x = (event.clientX - r.left) / r.width, y = (event.clientY - r.top) / r.height;
+        card.classList.add('tilt');
+        card.style.setProperty('--ry', ((x - .5) * 7).toFixed(2) + 'deg');
+        card.style.setProperty('--rx', ((.5 - y) * 6).toFixed(2) + 'deg');
+        card.style.setProperty('--mx', x * r.width + 'px'); card.style.setProperty('--my', y * r.height + 'px'); card.style.setProperty('--lit', 1);
+      });
+      card.addEventListener('pointerleave', () => { card.classList.remove('tilt'); for (const k of ['--rx','--ry']) card.style.setProperty(k, '0deg'); card.style.setProperty('--lit', 0); });
+    });
+    /* Жагсаалтын нэг тодруулга мөрөөс мөр рүү гүйнэ */
+    for (const [box, row] of [['#services .split > div:last-child','.service'],['.contact-list','a'],['.faq-list','details']]) {
+      const list = document.querySelector(box);
+      if (!list) continue;
+      list.classList.add('glide');
+      const ghost = document.createElement('i');
+      ghost.className = 'ghost';
+      list.append(ghost);
+      const y = spring(v => { ghost.style.transform = `translateY(${v}px)`; }), h = spring(v => { ghost.style.height = v + 'px'; });
+      let on = false;
+      list.querySelectorAll(row).forEach(item => {
+        const go = () => { y(item.offsetTop, !on); h(item.offsetHeight, !on); on = true; ghost.style.opacity = 1; };
+        item.addEventListener('pointerenter', go);
+        new ResizeObserver(() => { if (on && item.matches(':hover')) go(); }).observe(item);
+      });
+      list.addEventListener('pointerleave', () => { ghost.style.opacity = 0; on = false; });
+    }
+  }
+
+  /* Гэрэл хугалдаг линз: зөвхөн Chrome, Edge-ийн компьютерт. Бусад нь энгийн шил хэвээр. */
+  function lens(el, bezel, power) {
+    if (!fine || still || !/Chrome\//.test(navigator.userAgent) || matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+    const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight), R = h / 2;
+    if (!w || !h) return;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d'), map = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const ox = x + .5 - w / 2, oy = y + .5 - h / 2, px = Math.max(Math.abs(ox) - (w / 2 - R), 0), L = Math.hypot(px, oy) || 1;
+      const t = Math.max(0, Math.min(1, 1 - (R - L) / bezel)) ** 2, i = (y * w + x) * 4;
+      map.data[i] = 128 - Math.sign(ox) * px / L * t * 127; map.data[i + 1] = 128 - oy / L * t * 127; map.data[i + 2] = 128; map.data[i + 3] = 255;
+    }
+    g.putImageData(map, 0, 0);
+    const id = 'lens-' + (lens.count = (lens.count || 0) + 1);
+    if (!$('#lenses')) document.body.insertAdjacentHTML('beforeend', '<svg id="lenses" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>');
+    $('#lenses').insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="map"/><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="soft"/><feDisplacementMap in="soft" in2="map" scale="${power}" xChannelSelector="R" yChannelSelector="G"/></filter>`);
+    el.style.backdropFilter = `url(#${id}) saturate(170%)`;
+  }
+  requestAnimationFrame(() => { lens($('.nav-shell'), 18, 52); document.querySelectorAll('.hero-bottom .pill:not(.primary),footer .pill').forEach(el => lens(el, 16, 38)); });
+}
+
 renderWork();
 renderServices();
 renderDetails();
 renderContact();
 injectSchema();
 followLight();
+fluid();
 </script>
 </body>
 </html>
