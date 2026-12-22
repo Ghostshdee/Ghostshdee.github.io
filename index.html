@@ -535,7 +535,7 @@ Object.assign(CONFIG, {
         tech:['GSAP','Tailwind','Форм'], img:'assets/dokay-ai-service.jpg', live:'', merged:true },
       { title:'Khangai Outdoor', tag:'ОНЛАЙН ДЭЛГҮҮР', year:'2026',
         desc:'Тепловизор, бууны дурангийн дэлгүүр: каталогоос үзээд утсаар захиална. Эзэн нь бүтээгдэхүүн, үнэ, үлдэгдэл, бичвэр, өнгөө админ хуудаснаас өөрөө засна.',
-        tech:['HTML','CSS','JavaScript','Supabase'], img:'assets/khangai-outdoor.jpg', live:'https://khangaioutdoor.mn/',
+        tech:['HTML','CSS','JavaScript','Supabase'], img:'assets/khangai-outdoor.jpg', live:'', link:'Дэлгэцийн зураг',
         alt:'Khangai Outdoor — онлайн дэлгүүрийн дэлгэцийн зураг' },
       { title:'Аяллын захиалгын сайт', tag:'АЯЛЛЫН ЗАХИАЛГА', year:'2026',
         desc:'Гүйлгэхэд шөнийн тэнгэр одны мөр болж, үүр цайна. Хиймэл дагуулын газрын зураг дээр маршрут жинхэнэ замаараа явж, томруулахад үзэх газрууд зурагтайгаа гарна. Маршрутаа өөрөө бүрдүүлж захиална. Жишээ хувилбар.',
@@ -564,11 +564,10 @@ Object.assign(CONFIG, {
         desc:'DD Night Club-ийн арга хэмжээ: 2 постер (улаан, хар цагаан) ба Reels-д зориулсан 11 секундийн хөдөлгөөнт постер.',
         tech:['HTML/CSS','Playwright','ffmpeg'], img:'assets/youngsub-poster.jpg', live:'',
         alt:'Young.Sub Afterparty-ийн 2 постер — улаан ба хар цагаан' },
-      /* draft:true — нийтлэх хүртэл харагдахгүй. belen-zagvar repo амьд болмогц draft-ыг устгана. */
-      { title:'Авто сэлбэгийн дэлгүүр', tag:'ЗАГВАР · ЖИШЭЭ САЙТ', year:'2026', draft:true,
+      { title:'Авто сэлбэгийн дэлгүүр', tag:'ЗАГВАР · ЖИШЭЭ САЙТ', year:'2026',
         desc:'Машинаа сонгоход таарах сэлбэг нь үлдэнэ. Гүйлгэхэд дугуй задарч, хэсэг дээр нь дарвал тэр сэлбэг рүү очно. Нэр, өнгө, бараагаа солиод ашиглах бэлэн загвар.',
         tech:['HTML/CSS','JavaScript','3D зураг'], img:'assets/zagvar-selbeg.jpg', live:'https://ghostshdee.github.io/belen-zagvar/selbeg/', alt:'Авто сэлбэгийн дэлгүүрийн сайт — задарсан дугуй, тоормозны хэсгүүд' },
-      { title:'Гоо сайхны салон', tag:'ЗАГВАР · ЖИШЭЭ САЙТ', year:'2026', draft:true,
+      { title:'Гоо сайхны салон', tag:'ЗАГВАР · ЖИШЭЭ САЙТ', year:'2026',
         desc:'Үйлчилгээ, мастер, өдөр, цагаа сонгоод утсаар ярихгүйгээр захиална. Шилэн товч, зөөлөн хөдөлгөөнтэй бэлэн загвар.',
         tech:['HTML/CSS','JavaScript','3D зураг'], img:'assets/zagvar-salon.jpg', live:'https://ghostshdee.github.io/belen-zagvar/salon/', alt:'Салоны сайтын нүүр — зэс туяатай үсний давалгаа, чөлөөт цагууд' },
       { title:'Хадаг — ёслолын цахим урилга', tag:'ЦАХИМ УРИЛГА', year:'2026',
@@ -639,7 +638,7 @@ function invitation(item) {
 }
 function project(item, index) {
   const href = esc(item.live || item.img);
-  const linkText = item.live ? ui.open : ui.poster;
+  const linkText = item.live ? ui.open : item.link || ui.poster;
   return `<article class="project${index === 0 ? ' feature' : ''}">
     <a class="project-image" href="${href}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
       <img src="${esc(item.img)}" alt="${esc(item.alt || item.title)}" width="1200" height="750" loading="lazy" decoding="async">
