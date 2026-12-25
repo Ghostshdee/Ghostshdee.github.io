@@ -57,8 +57,8 @@ function lenses(f35, w, h, video) {
 const free = c => { if (c) c.width = c.height = 0; };                                 // iPhone зургийн санах ойг өөрөө удаан чөлөөлдөг
 async function open(canvas, ex = {}, video) {
   if (S.img !== canvas) free(S.img);
-  Object.assign(S, { lens: 0, amb: 0, no: ++S.no, img: canvas, gray: null, pyr: [], items: [], draft: [], h: 0, pose: null, base: null, ref: null, wall: null, far: 0, asked: 0, mode: 'measure', aim: null, c3: 0 });
-  if (S.tool === 'rect') S.tool = 'part'; S.fl = lenses(ex.f35, canvas.width, canvas.height, video); S.K = camera(S.fl[0][0]); $('#bBackTo').hidden = false;
+  Object.assign(S, { id: Date.now(), lens: 0, amb: 0, no: ++S.no, img: canvas, gray: null, pyr: [], items: [], draft: [], h: 0, pose: null, base: null, ref: null, wall: null, far: 0, asked: 0, mode: 'measure', aim: null, c3: 0 });
+  if (S.tool === 'rect') S.tool = 'part'; S.fl = lenses(ex.f35, canvas.width, canvas.height, video); S.K = camera(S.fl[0][0]);
   if (history.state?.s !== 'work') history.pushState({ s: 'work' }, ''); show('work'); ui(); fit(); busy('Цаасыг хайж байна…'); paint(); await new Promise(r => setTimeout(r, 30));
   const r = await look(); if (S.img !== canvas) return; pyramid(r.gray); busy();
   if (r.ref) { setRef(r.ref, true); focus(); if (S.crop) toast('Энэ зураг тайрагдсан бололтой. Эх зургаа сонговол илүү нарийн гарна.'); else if (ex.f && ex.f < 3 && !S.far) toast('Энэ зургийг 0,5× эсвэл макро камераар авсан байна. Арай холоос, 1× эсвэл 2×-ээр дарвал илүү нарийн гарна.'); } else { startFix(); toast('Цаас олдсонгүй. Дөрвөн буланг нь гараар заана уу.'); } paint(); save();
@@ -119,13 +119,11 @@ const later = it => { it.e = it.e2 = null; clearTimeout(it.t); it.t = setTimeout
 // Автоматаар гаргасан сэлбэг. Зузаан, цаас өөрчлөгдвөл дахин таниулна
 function calcPart(it) {
   if (it.pose !== S.pose || it.at !== it.h) { clearTimeout(it.t); it.t = setTimeout(() => autoPart(it.pts[0], it), 60); return it; }
-  const A = it.part, z = A.size; it.mm = z.pts; it.w = C.dist(z.pts[0], z.pts[1]); it.hh = C.dist(z.pts[1], z.pts[2]); it.v = it.w;
-  it.round = 0; if (it.w - it.hh < it.w * .008 && Math.abs(A.area0 ?? hull(A.outline)) && Math.abs((A.area0 ?? hull(A.outline)) / (Math.PI / 4 * it.w * it.hh) - 1) < .015) { it.round = (it.w + it.hh) / 2; const c = [(z.pts[0][0] + z.pts[2][0]) / 2, (z.pts[0][1] + z.pts[2][1]) / 2], r = it.round / 2; it.mm = [[c[0] - r, c[1] - r], [c[0] + r, c[1] - r], [c[0] + r, c[1] + r], [c[0] - r, c[1] + r]]; }        // дугуй: хэмжээсийг цаастай зэрэгцээ тавина
+  const z = it.part.size; it.mm = z.pts; it.w = C.dist(z.pts[0], z.pts[1]); it.hh = C.dist(z.pts[1], z.pts[2]); it.v = it.w;
+  it.round = it.dims.find(d => d.label === 'Гадна диаметр')?.value || 0; if (it.round) { const c = [(z.pts[0][0] + z.pts[2][0]) / 2, (z.pts[0][1] + z.pts[2][1]) / 2], r = it.round / 2; it.mm = [[c[0] - r, c[1] - r], [c[0] + r, c[1] - r], [c[0] + r, c[1] + r], [c[0] - r, c[1] + r]]; }             // дугуй: хэмжээсийг цаастай зэрэгцээ тавина
   return later(it);
 }
-// Гадна хүрээний талбай (нүхийг хасаагүй)
-const hull = O => { const P = O.flatMap(g => { if (g.type === 'line') return [g.a]; const s = Math.atan2(g.a[1] - g.c[1], g.a[0] - g.c[0]); let e = Math.atan2(g.b[1] - g.c[1], g.b[0] - g.c[0]); if (g.ccw) while (e >= s - 1e-9) e -= 2 * Math.PI; else while (e <= s + 1e-9) e += 2 * Math.PI; const n = Math.max(2, Math.ceil(Math.abs(e - s) / .05)); return Array.from({ length: n }, (_, i) => { const t = s + (e - s) * i / n; return [g.c[0] + g.r * Math.cos(t), g.c[1] + g.r * Math.sin(t)]; }); }); return P.length > 2 ? C.area(P) : 0; };
-const WARN = { shadow: 'Сүүдэр унасан тул хүрээний зарим хэсэг зөрсөн байж магадгүй. Зураг дээрээс шалгана уу.', edge: 'Сэлбэг зурагт бүтэн ороогүй байна.', 'low-contrast': 'Сэлбэг, дэвсгэр хоёрын өнгө ойролцоо байна. Хүрээг зураг дээрээс шалгана уу.' };
+const WARN = { shadow: 'Сүүдэр унасан тул хүрээ зарим хэсэгтээ зөрсөн байж магадгүй. Зураг дээрээс шалгана уу.', edge: 'Сэлбэг зурагт бүтэн ороогүй байна.', 'low-contrast': 'Сэлбэг, дэвсгэр хоёрын өнгө ойролцоо байна. Хүрээг зураг дээрээс шалгана уу.' };
 async function autoPart(p, old) {
   const img = S.img, pose = S.pose, h = old ? old.h : S.h; let r = null; busy('Хэмжиж байна…'); await new Promise(q => setTimeout(q, 30)); try { r = await seek1(p, h); } catch (e) { console.warn(e); } if (S.img !== img) return; busy();
   if (!r?.part) { if (old) drop(old); toast('Сэлбэгийн хүрээг ялгаж чадсангүй. Өнгө нь ялгарах дэвсгэр дээр тавьж дахин дарна уу, эсвэл цэгээр хэмжинэ үү.'); return; }
@@ -233,10 +231,10 @@ cv.addEventListener('keydown', e => { const s = { ArrowLeft: [40, 0], ArrowRight
 new ResizeObserver(resize).observe(cv);
 
 // ── товч, самбар ──
-const el = (t, x = '') => { const e = document.createElement(t); e.textContent = x; return e; }, sub = it => { if (!it.part) return []; const D = it.dims.filter(d => !/^(Урт|Өргөн|Гадна диаметр)$/.test(d.label)), Z = D.filter(d => d.label === 'Нүхний төв хоорондын зай'), L = []; for (const d of D) { if (Z.length === 2 && Z[0].n === 2 && Z[1].n === 2 && d === Z[1]) continue; const pr = Z.length === 2 && Z[0].n === 2 && Z[1].n === 2 && d === Z[0]; L.push([d.label === 'Нүхний төв хоорондын зай' ? 'Нүхний төв хооронд' : d.n > 1 && d.type !== 'circle' ? `${d.label}, ${d.n} ширхэг` : d.label, pr ? Z.map(q => num(q.value, 1)).sort((a, b) => parseFloat(b) - parseFloat(a)).join(' × ') + ' мм' : dimText(d)]); } return L; };
+const el = (t, x = '') => { const e = document.createElement(t); e.textContent = x; return e; }, sub = it => { if (!it.part) return []; const D = it.dims.filter(d => !/^(Урт|Өргөн|Гадна диаметр)$/.test(d.label)), Z = D.filter(d => d.label === 'Нүхний төв хоорондын зай'), L = []; for (const d of D) { if (Z.length === 2 && Z[0].n === 2 && Z[1].n === 2 && d === Z[1]) continue; const pr = Z.length === 2 && Z[0].n === 2 && Z[1].n === 2 && d === Z[0]; L.push([d.label === 'Нүхний төв хоорондын зай' ? d.label : d.n > 1 && d.type !== 'circle' ? `${d.label}, ${d.n} ширхэг` : d.label, pr ? Z.map(q => num(q.value, 1)).sort((a, b) => parseFloat(b) - parseFloat(a)).join(' × ') + ' мм' : dimText(d)]); } return L; };
 function ui() {
   const fix = S.mode === 'fix', H = fix ? HINT[S.fixKind === 'card' ? 'fixCard' : 'fix'] : HINT[tool() === 'part' && !S.h ? 'part0' : tool()], r = $('#bRef'); $('#bUndo').hidden = fix || !(S.draft.length || S.items.length || S.c3 || S.mode === 'height'); $('#hint').textContent = H[Math.min(S.draft.length, H.length - 1)]; r.textContent = fix ? 'Болсон' : S.ref ? REF[S.ref.kind] : 'Цаас'; r.classList.toggle('ok', !fix && !!S.ref); r.classList.toggle('done', fix); $('#bH').textContent = `Зузаан ${num(S.h, S.h % 1 ? 1 : 0)} мм`; $('#bH').classList.toggle('ask', !S.h && !S.far && !!S.items.length); for (const q of ['#bH', '#bList', '#tools']) $(q).hidden = fix; $('#kinds').hidden = !fix; if (fix) $$('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === S.fixKind)); $$('.tool[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === S.tool && S.mode === 'measure'));
-  $('#ulNone').hidden = !!S.items.length; $('#ulErr').hidden = !S.items.length; for (const q of ['#sImg', '#sTxt', '#sDxf']) $(q).disabled = !S.items.length;
+  $('#ulNone').hidden = !!S.items.length; $('#ulErr').hidden = !S.items.length; $('#pdfBox').hidden = !S.items.some(it => it.part); for (const q of ['#sImg', '#sTxt', '#sDxf']) $(q).disabled = !S.items.length;
   $('#ul').replaceChildren(...S.items.flatMap((it, i) => {
     const li = el('li'), n = el('input'), b = el('b', value(it)), x = el('button'); n.value = it.name || `${NAME[it.type]} ${i + 1}`; n.setAttribute('aria-label', 'Нэр'); n.oninput = () => { it.name = n.value; save(); }; b.append(el('small', [errText(it), it.type === 'area' && `хүрээ ${fmtLen(it.per)}`, it.h && `зузаан ${num(it.h, it.h % 1 ? 1 : 0)}`].filter(Boolean).join(', ')));
     x.type = 'button'; x.setAttribute('aria-label', 'Устгах'); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>'; x.onclick = () => drop(it); li.append(n, b, x); return [li, ...sub(it).map(([a, t]) => { const q = el('li', a); q.className = 'sub'; q.append(el('b', t)); return q; })];
@@ -263,14 +261,15 @@ $('#dH form').onsubmit = e => { if (!useH(e.submitter?.id !== 'hNext')) e.preven
 $('#hPick').onclick = () => { $('#dH').close(); S.mode = 'height'; S.draft = []; ui(); paint(); };
 $$('.tool[data-t]').forEach(b => { b.onclick = () => { S.tool = b.dataset.t; S.mode = 'measure'; S.draft = []; S.c3 = 0; ui(); paint(); }; }); $('#bUndo').onclick = undo; $('#bList').onclick = () => { ui(); $('#dList').showModal(); };
 $$('[data-x]').forEach(b => { b.onclick = () => b.closest('dialog').close(); }); $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
-$('#bBack').onclick = () => history.back(); addEventListener('popstate', () => { $$('dialog[open]').forEach(d => d.close()); show('home'); }); $('#bBackTo').onclick = async () => { if (!S.img && !await restore()) return toast('Сүүлийн зургийг нээж чадсангүй.'); history.pushState({ s: 'work' }, ''); show('work'); ui(); if (S.fresh) { S.fresh = 0; fit(); if (S.pose && S.mode !== 'fix') focus(); } paint(); };
+$('#bBack').onclick = () => history.back(); addEventListener('popstate', () => { $$('dialog[open]').forEach(d => d.close()); home(); });
 
 // ── хуваалцах ──
 async function send(blob, name) { const f = new File([blob], name, { type: blob.type }); if (navigator.canShare?.({ files: [f] })) try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); }
 // Хуваалцах зураг: хэмжсэн хэсэг рүүгээ тайрч, доор нь хэмжээнүүдийг бичнэ
-function render() {
-  const W = S.img.width, H = S.img.height, Q = [...(S.wall ? [] : corners()), ...S.items.flatMap(it => it.edge || it.part?.px || it.pts)], X = Q.map(p => p[0]), Y = Q.map(p => p[1]), m = Math.max(Math.max(...X) - Math.min(...X), Math.max(...Y) - Math.min(...Y)) * .16;
-  const x0 = Math.max(0, Math.min(...X) - m), y0 = Math.max(0, Math.min(...Y) - m), w = Math.min(W, Math.max(...X) + m) - x0, h = Math.min(H, Math.max(...Y) + m) - y0, k = Math.max(1, Math.min(2.5, 1600 / Math.max(w, h))), z = Math.max(w, h) * k / 900, L = lines().join('\n').split('\n'), row = 27 * z, c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k + row * (L.length + .7));
+// Хуваалцах зураг: хэмжсэн зүйл рүүгээ ойртоно. bare: жагсаалтын жижиг зурагт доод бичвэргүй
+function render(bare) {
+  const W = S.img.width, H = S.img.height, Q = S.items.flatMap(it => it.edge || it.part?.px || it.pts), X = Q.map(p => p[0]), Y = Q.map(p => p[1]), m = Math.max(Math.max(...X) - Math.min(...X), Math.max(...Y) - Math.min(...Y), 200) * (S.wall ? .16 : .36);
+  const x0 = Math.max(0, Math.min(...X) - m), y0 = Math.max(0, Math.min(...Y) - m), w = Math.min(W, Math.max(...X) + m) - x0, h = Math.min(H, Math.max(...Y) + m) - y0, k = Math.max(1, Math.min(2.5, 1600 / Math.max(w, h))), z = Math.max(w, h) * k / 900, L = bare ? [] : lines().join('\n').split('\n'), row = 27 * z, c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k + (bare ? 0 : row * (L.length + .7)));
   const g = c.getContext('2d'); g.fillStyle = INK; g.fillRect(0, 0, c.width, c.height); g.save(); g.beginPath(); g.rect(0, 0, c.width, h * k); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(S.img, x0, y0, w, h, 0, 0, w * k, h * k); const box = { w: c.width, h: h * k, used: [], later: [], err: false }; for (const it of S.items) drawItem(g, it, S, p => [(p[0] + .5 - x0) * k, (p[1] + .5 - y0) * k], z, false, box); labels(g, box, z); g.restore();
   g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `600 ${15 * z}px -apple-system, "Segoe UI", system-ui, sans-serif`; L.forEach((t, i) => g.fillText(t, 16 * z, h * k + row * (i + .85))); return c;
 }
@@ -283,18 +282,38 @@ $('#sDxf').onclick = async () => {
   send(new Blob([C.toDXF(o)], { type: 'application/dxf' }), 'hemjee.dxf');
 };
 
-// ── сүүлийн ажил ── утас аппыг хаасан ч зураг, хэмжээ алга болохгүй. Зөвхөн энэ утсанд хадгалагдана
+// ── хэмжсэн зүйлс ── зураг, хэмжээ бүр зөвхөн энэ утсанд хадгалагдана. Апп хаагдсан ч сэргэнэ
 const store = (mode, run) => new Promise((ok, no) => { const o = indexedDB.open('metr', 1); o.onupgradeneeded = () => o.result.createObjectStore('s'); o.onerror = () => no(o.error); o.onsuccess = () => { const d = o.result, t = d.transaction('s', mode), q = run(t.objectStore('s')); t.oncomplete = () => { d.close(); ok(q?.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; }; });
-// Зургийг цэвэр өгөгдлөөр (ArrayBuffer) хадгална: Safari-н хувийн горим Blob хадгалдаггүй
-let saveT, saved = 0; const KEEP = ['K', 'fl', 'fs', 'crop', 'lens', 'amb', 'ref', 'far', 'h', 'asked', 'tool', 'seq', 'custom'];
-const save = () => { clearTimeout(saveT); saveT = setTimeout(async () => { const no = S.no, img = S.img; if (!img || !S.ref) return; try {
-  const st = Object.fromEntries(KEEP.map(k => [k, S[k]])); st.items = S.items.map(({ type, name, pts, ok, h, edge, part, dims }) => ({ type, name, pts, ok, h, edge, part, dims })); const b = saved === no ? null : await new Promise(r => img.toBlob(r, 'image/jpeg', .94)).then(x => x.arrayBuffer()); if (S.no !== no) return; await store('readwrite', q => { if (b) q.put(b, 'img'); q.put(st, 'state'); }); saved = no; } catch (e) { console.warn(e); } }, 900); };
-async function restore() {
-  try { const b = await store('readonly', q => q.get('img')), st = await store('readonly', q => q.get('state')); if (!b || !st) return false; const c = await loadPhoto(new Blob([b], { type: 'image/jpeg' })); free(S.img); Object.assign(S, st, { no: ++S.no, img: c, items: [], draft: [], mode: 'measure', c3: 0, aim: null, fresh: 1 }); saved = S.no; pyramid((await look(null, 'gray')).gray);
+const read = k => store('readonly', q => q.get(k)), book = async () => (await read('list').catch(() => null)) || [], KEEP = ['K', 'fl', 'fs', 'crop', 'lens', 'amb', 'ref', 'far', 'h', 'asked', 'tool', 'seq', 'custom'], MOST = 40;
+function thumb() { const c = S.items.length ? render(true) : S.img, t = document.createElement('canvas'), n = 176, k = Math.max(n / c.width, n / c.height); t.width = t.height = n; const g = t.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, (n - c.width * k) / 2, (n - c.height * k) / 2, c.width * k, c.height * k); const u = t.toDataURL('image/jpeg', .74); if (c !== S.img) free(c); free(t); return u; }
+const card = () => { const a = S.items[0], n = a?.part?.holes.length; return { id: S.id, n: S.items.length, title: a ? a.name || value(a) : 'Хэмжээ алга', sub: [a?.name && value(a), n && `${n} нүх`, S.items.length > 1 && `${S.items.length} хэмжээ`].filter(Boolean).join(', '), thumb: thumb() }; };
+// Зургийг цэвэр өгөгдлөөр (ArrayBuffer) хадгална: Safari-н хувийн горим Blob хадгалдаггүй. Хэмжээгүй хуучин зураг, 40-өөс илүү нь хасагдана
+let saveT, saved = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(keep1, 900); };
+async function keep1() {
+  clearTimeout(saveT); const id = S.id, img = S.img; if (!img || !S.ref || S.mode === 'fix' || !$('#busy').hidden) return;
+  try {
+    const st = Object.fromEntries(KEEP.map(k => [k, S[k]])); st.items = S.items.map(({ type, name, pts, ok, h, edge, part, dims }) => ({ type, name, pts, ok, h, edge, part, dims })); const c = card(), b = saved === id ? null : await new Promise(r => img.toBlob(r, 'image/jpeg', .9)).then(x => x.arrayBuffer()); if (S.id !== id) return;
+    const L = await book(), i = L.findIndex(q => q.id === id); if (i < 0) L.unshift(c); else L[i] = c; const dead = L.filter((q, k) => q.id !== id && (!q.n || k >= MOST)), live = L.filter(q => !dead.includes(q)); await store('readwrite', q => { if (b) q.put(b, id + 'i'); q.put(st, id + 's'); q.put(live, 'list'); for (const d of dead) { q.delete(d.id + 'i'); q.delete(d.id + 's'); } }); if (!saved) navigator.storage?.persist?.().catch(() => {}); saved = id; if (!$('#home').hidden) shelf();
+  } catch (e) { console.warn(e); }
+}
+async function restore(id) {
+  if (S.id === id && S.img) return true; await keep1();
+  try { const b = await read(id + 'i'), st = await read(id + 's'); if (!b || !st) return false; const c = await loadPhoto(new Blob([b], { type: 'image/jpeg' })); free(S.img); Object.assign(S, st, { id, no: ++S.no, img: c, gray: null, items: [], draft: [], mode: 'measure', c3: 0, aim: null, fresh: 1 }); saved = id; pyramid((await look(null, 'gray')).gray);
     const mm = S.ref.points.map(p => p.mm), px = S.ref.points.map(p => p.px), p = C.solvePose(mm, px, S.K), [x, , z] = span(px); S.base = S.crop || p.rms > Math.max(2.5, (z - x) * .003) ? C.loose(p, mm, px) : p; S.pose = S.base; S.items = st.items.map(it => ({ ...it, id: S.seq++, told: 1, pose: it.part ? S.base : undefined, at: it.h })); replane(); return true; } catch (e) { console.warn(e); return false; }
 }
-store('readonly', q => q.count('state')).then(n => { if (n && !S.img) $('#bBackTo').hidden = false; }).catch(() => {});
+async function reopen(id) { busy('Нээж байна…'); const ok = await restore(id); busy(); if (!ok) return toast('Энэ зургийг нээж чадсангүй.'); history.pushState({ s: 'work' }, ''); show('work'); ui(); if (S.fresh) { S.fresh = 0; fit(); const a = S.items[0]; if (a?.part) fly(a.part.px); else if (S.pose) focus(); } paint(); }
+let all = false; async function shelf() {
+  const L = await book(); $('#hist').hidden = !L.length; $('#hAll').hidden = all || L.length <= 4; $('#hAll').textContent = `Бүгдийг харах (${L.length})`;
+  $('#hUl').replaceChildren(...L.slice(0, all ? MOST : 4).map(e => { const li = el('li'), b = el('button'), i = el('img'), t = el('span'), x = el('button'), d = new Date(e.id); b.type = x.type = 'button'; b.className = 'rec'; i.src = e.thumb; i.alt = ''; i.width = i.height = 64; t.append(el('b', e.title), el('small', [`${d.getMonth() + 1}-р сарын ${d.getDate()}`, e.sub].filter(Boolean).join(', '))); b.append(i, t); b.onclick = () => reopen(e.id);
+    x.className = 'del'; x.setAttribute('aria-label', `Устгах: ${e.title}`); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>'; x.onclick = async () => { if (!x.sure) { x.sure = 1; x.textContent = 'Дахин дарж устгана'; setTimeout(() => { if (x.isConnected) shelf(); }, 3500); return; } await store('readwrite', q => { q.put(L.filter(k => k.id !== e.id), 'list'); q.delete(e.id + 'i'); q.delete(e.id + 's'); }).catch(() => {}); if (S.id === e.id) { free(S.img); S.img = null; S.id = 0; } shelf(); }; li.append(b, x); return li; }));
+}
+$('#hAll').onclick = () => { all = true; shelf(); };
+async function home() { show('home'); await keep1(); shelf(); }
+store('readwrite', q => { q.delete('img'); q.delete('state'); }).catch(() => {}); shelf().catch(() => {});                 // эхний хувилбарын үлдэгдэл
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#work').hidden) { resize(); paint(); } });
+
+// 1:1 хэвлэх загвар: хэвлээд жийргэвч хайчлах, нүх тэмдэглэх
+$('#sPdf').onclick = async () => { const L = S.items.filter(it => it.part), { templatePDF } = await import('./pdf.js'); send(new Blob([templatePDF(L[L.length - 1].part)], { type: 'application/pdf' }), 'zagvar-1-1.pdf'); };
 
 // ── файл ──
 async function take(file, h) { if (!file) return; if (file.type.startsWith('video/') || /\.(mov|mp4|m4v)$/i.test(file.name)) return video(file); try { const [c, f] = await Promise.all([loadPhoto(file), lens(file)]); await open(c, f, false); if (h && S.pose) { setH(h); toast(`Жишээ сэлбэгийн зузааныг ${h} мм гэж оруулсан.`); } } catch (e) { console.warn(e); toast('Энэ зургийг нээж чадсангүй. Өөр зураг сонгоно уу.'); } }

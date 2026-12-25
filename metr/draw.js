@@ -1,7 +1,7 @@
 // Хэмжээсийг зураг дээр зурна. Гол тэмдэг: жинхэнэ шар метр шиг хуваарьтай зурвас, зургийн хэтийн төлөвтэй яг таарна.
 // S: {pose, h}; to: зургийн пиксел → зурах цэг; z: бичвэр, зурвасын томруулалт
 import * as C from './core.js';
-import { value, errText, fmtErr, pair, dimText } from './text.js';
+import { value, errText, fmtErr, pair, dimText, num } from './text.js';
 export const INK = '#14171a', TAPE = '#ffd21f', RED = '#d42a20';
 const F = (w, s) => `${w} ${s}px -apple-system, "Segoe UI", Roboto, system-ui, sans-serif`;
 
@@ -50,7 +50,7 @@ export function drawItem(g, it, S, to, z, hot, box) {
     const A = it.part, m = it.mm, c = pr([(m[0][0] + m[2][0]) / 2, (m[0][1] + m[2][1]) / 2]), a = tape(g, S, m[0], m[1], to, z, c, box), b = it.round ? null : tape(g, S, m[1], m[2], to, z, c, box), [ta, tb] = it.round ? [value(it)] : pair(it); line(A.px.map(to), true); for (const q of A.holes) if (q.px) line(q.px.map(to), true);
     if (a) tags.push([ta, e && fmtErr(it.e), a.c]); if (b) tags.push([tb, e && fmtErr(it.e2), b.c]);
     for (const d of it.dims) if (d.type === 'circle' && d.label === 'Нүх') { const q = pr(d.pts[0]), t = pr([d.pts[0][0], d.pts[0][1] - d.value / 2]); box.used.push([q[0], q[1], 2 * Math.abs(q[1] - t[1]), 2 * Math.abs(q[1] - t[1]), .5]); tags.push([dimText(d), '', [t[0], t[1], 0, -1, t]]); }
-    if (A.pcd) { path(g, Array.from({ length: 73 }, (_, i) => pr([A.pcd.c[0] + A.pcd.r * Math.cos(i * Math.PI / 36), A.pcd.c[1] + A.pcd.r * Math.sin(i * Math.PI / 36)])), true); g.setLineDash([9 * z, 4 * z, 2 * z, 4 * z]); g.lineWidth = 1.5 * z; g.strokeStyle = RED; g.stroke(); g.setLineDash([]); }
+    if (A.pcd) { path(g, Array.from({ length: 73 }, (_, i) => pr([A.pcd.c[0] + A.pcd.r * Math.cos(i * Math.PI / 36), A.pcd.c[1] + A.pcd.r * Math.sin(i * Math.PI / 36)])), true); g.setLineDash([9 * z, 4 * z, 2 * z, 4 * z]); g.lineWidth = 1.5 * z; g.strokeStyle = RED; g.stroke(); g.setLineDash([]); const h = A.holes.find(q => q.type === 'circle' && Math.abs(C.dist(q.c, A.pcd.c) - A.pcd.r) < 2), t = h ? Math.atan2(h.c[1] - A.pcd.c[1], h.c[0] - A.pcd.c[0]) + Math.PI / (A.pcd.n || 6) : 1.2, q = pr([A.pcd.c[0] + A.pcd.r * Math.cos(t), A.pcd.c[1] + A.pcd.r * Math.sin(t)]); tags.push([`тойрог Ø ${num(A.pcd.r * 2, 1)} мм`, '', [q[0], q[1], 0, 1, q]]); }
   }
   if (it.type === 'angle') { const Q = it.pts.map(to), [a, v, b] = Q, r = Math.min(C.dist(a, v), C.dist(b, v), 46 * z) * .8, A = Math.atan2(a[1] - v[1], a[0] - v[0]); let d = Math.atan2(b[1] - v[1], b[0] - v[0]) - A; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; line(Q); g.beginPath(); g.arc(v[0], v[1], r, A, A + d, d < 0); g.lineWidth = 3 * z; g.strokeStyle = RED; g.stroke(); tags.push([value(it), e, [v[0] + Math.cos(A + d / 2) * (r + 46 * z), v[1] + Math.sin(A + d / 2) * (r + 24 * z)]]); if (hot) Q.forEach(p => dot(g, p, z)); }
   if (it.type === 'area') { const Q = it.pts.map(to); path(g, Q, true); g.fillStyle = 'rgba(255,210,31,.24)'; g.fill(); line(Q, true); tags.push([value(it), e, mean(Q)]); if (hot) Q.forEach(p => dot(g, p, z)); }
