@@ -136,6 +136,7 @@ img { display: block; max-width: 100% }
 .band { padding-block: clamp(60px, 7vw, 112px); border-top: 1px solid var(--line) }
 .lead { max-width: 660px; margin-top: 18px; color: var(--muted); font-size: clamp(16px,1.3vw,19px) }
 .section-head { margin-bottom: clamp(30px, 4vw, 60px) }
+.sectors { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: -8px 0 clamp(30px, 4vw, 56px) } .sectors span { margin-right: 8px }
 .eyebrow { color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .12em }
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 9px 23px; border: 1px solid #696a64; border-radius: 40px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 650; line-height: 1.3; text-align: center }
 .pill.primary { color: #10120c; background: var(--lime); border-color: var(--lime) }
@@ -525,6 +526,7 @@ Object.assign(CONFIG, {
 
   work: {
     title: CONFIG.ui.work,
+    sectors: 'Танай салбарт бэлэн загвар бий:',   // id, sector-той ажлууд товч болж гарна
     /* Нүүртэй нэгдсэн ажлыг алгасана. Урилгын жишээнд нэр, огноо дамжуулна. */
     items: [
       { title:'Dokay — Хувийн portfolio', tag:'ВЭБСАЙТ', year:'2026',
@@ -564,13 +566,13 @@ Object.assign(CONFIG, {
         desc:'DD Night Club-ийн арга хэмжээ: 2 постер (улаан, хар цагаан) ба Reels-д зориулсан 11 секундийн хөдөлгөөнт постер.',
         tech:['HTML/CSS','Playwright','ffmpeg'], img:'assets/youngsub-poster.jpg', live:'',
         alt:'Young.Sub Afterparty-ийн 2 постер — улаан ба хар цагаан' },
-      { title:'Авто сэлбэгийн дэлгүүр', tag:'ЗАГВАР · ЖИШЭЭ САЙТ', year:'2026',
+      { id:'selbeg', sector:'Авто сэлбэг', title:'Авто сэлбэгийн дэлгүүр', tag:'ЗАГВАР · ЖИШЭЭ САЙТ', year:'2026',
         desc:'Машинаа сонгоход таарах сэлбэг нь үлдэнэ. Гүйлгэхэд дугуй задарч, хэсэг дээр нь дарвал тэр сэлбэг рүү очно. Нэр, өнгө, бараагаа солиод ашиглах бэлэн загвар.',
         tech:['HTML/CSS','JavaScript','3D зураг'], img:'assets/zagvar-selbeg.jpg', live:'https://ghostshdee.github.io/belen-zagvar/selbeg/', alt:'Авто сэлбэгийн дэлгүүрийн сайт — задарсан дугуй, тоормозны хэсгүүд' },
-      { title:'Гоо сайхны салон', tag:'ЗАГВАР · ЖИШЭЭ САЙТ', year:'2026',
+      { id:'salon', sector:'Гоо сайхны салон', title:'Гоо сайхны салон', tag:'ЗАГВАР · ЖИШЭЭ САЙТ', year:'2026',
         desc:'Үйлчилгээ, мастер, өдөр, цагаа сонгоод утсаар ярихгүйгээр захиална. Шилэн товч, зөөлөн хөдөлгөөнтэй бэлэн загвар.',
         tech:['HTML/CSS','JavaScript','3D зураг'], img:'assets/zagvar-salon.jpg', live:'https://ghostshdee.github.io/belen-zagvar/salon/', alt:'Салоны сайтын нүүр — зэс туяатай үсний давалгаа, чөлөөт цагууд' },
-      { title:'Шүдний эмнэлэг', tag:'ЗАГВАР · ЖИШЭЭ САЙТ', year:'2026',
+      { id:'shud', sector:'Шүдний эмнэлэг', title:'Шүдний эмнэлэг', tag:'ЗАГВАР · ЖИШЭЭ САЙТ', year:'2026',
         desc:'Өвдөж байгаа шүдээ 3D амны зураг дээр дарж, юу болсныг сонгоход тохирох үйлчилгээ, ойролцоо үнэ, чөлөөт цаг гарч ирнэ. Эмчид аль шүд болох нь дугаараараа очно.',
         tech:['HTML/CSS','JavaScript','3D зураг'], img:'assets/zagvar-shud.jpg', live:'https://ghostshdee.github.io/belen-zagvar/shud/', alt:'Шүдний эмнэлгийн сайтын нүүр — ногоон дэвсгэр дээр 3D шүдний эгнээ' },
       { title:'Хадаг — ёслолын цахим урилга', tag:'ЦАХИМ УРИЛГА', year:'2026',
@@ -642,7 +644,7 @@ function invitation(item) {
 function project(item, index) {
   const href = esc(item.live || item.img);
   const linkText = item.live ? ui.open : item.link || ui.poster;
-  return `<article class="project${index === 0 ? ' feature' : ''}">
+  return `<article class="project${index === 0 ? ' feature' : ''}"${item.id ? ` id="${esc(item.id)}"` : ''}>
     <a class="project-image" href="${href}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
       <img src="${esc(item.img)}" alt="${esc(item.alt || item.title)}" width="1200" height="750" loading="lazy" decoding="async">
     </a>
@@ -652,7 +654,8 @@ function project(item, index) {
     </div></article>`;
 }
 function renderWork() {
-  $('#work').innerHTML = `<div class="shell">${sectionHead(work.title)}<div class="work-grid">${workItems().map(project).join('')}</div></div>`;
+  const sectors = workItems().filter(item => item.sector);
+  $('#work').innerHTML = `<div class="shell">${sectionHead(work.title)}<p class="sectors"><span>${esc(work.sectors)}</span>${sectors.map(item => pill('#' + item.id, item.sector)).join('')}</p><div class="work-grid">${workItems().map(project).join('')}</div></div>`;
 }
 function tier(item) {
   return `<article class="tier${item.featured ? ' featured' : ''}"><span class="eyebrow">${esc(item.timeline)}${item.badge ? ' · ' + esc(item.badge) : ''}</span>
@@ -743,8 +746,8 @@ function followLight() {
 
   function selectCard(card) {
     if (active === card) return;
-    active?.classList.remove('is-lit');
-    card?.classList.add('is-lit');
+    if (active) active.classList.remove('is-lit');
+    if (card) card.classList.add('is-lit');
     active = card;
   }
   function update() {
@@ -769,7 +772,7 @@ function followLight() {
     const footerLit = footerNode.getBoundingClientRect().top < floor - 20;
     footerNode.classList.toggle('is-lit', footerLit);
     if (!docked || footerLit || !visible.size) { selectCard(null); return; }
-    const focused = document.activeElement?.closest('.project');
+    const focused = document.activeElement && document.activeElement.closest('.project');
     const aim = floor * .55;
     let best, nearest = Infinity;
     for (const card of visible) {
@@ -845,7 +848,7 @@ function fluid() {
 
   /* Гэрэл хуруу, хулганыг дагана */
   addEventListener('pointermove', event => {
-    const el = event.target.closest?.('.pill,.nav-shell');
+    const el = event.target.closest && event.target.closest('.pill,.nav-shell');
     if (!el) return;
     const r = el.getBoundingClientRect();
     el.style.setProperty('--mx', event.clientX - r.left + 'px');
@@ -879,7 +882,7 @@ function fluid() {
     links.forEach(link => link.setAttribute('aria-current', String(link === found)));
     point(found);
   };
-  addEventListener('scroll', () => { spyFrame ||= requestAnimationFrame(spy); }, {passive:true});
+  addEventListener('scroll', () => { if (!spyFrame) spyFrame = requestAnimationFrame(spy); }, {passive:true});
   addEventListener('resize', () => { shown = false; point(current); });
   if (fine) { links.forEach(link => link.addEventListener('pointerenter', () => point(link))); $('#nav-links').addEventListener('pointerleave', () => point(current)); }
   spy();
